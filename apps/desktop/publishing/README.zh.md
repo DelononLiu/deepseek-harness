@@ -13,6 +13,7 @@ description: "将完整 Desktop 安装包与更新清单发布到选定下载服
 ## 目录
 
 - [发布前提](#prerequisites)
+- [GitHub 预发布](#github-prereleases)
 - [部署环境与测试发布标识](#upload-updates)
 - [发布安装包与更新清单](#publish-feeds)
 - [固定安装包下载](#fixed-downloads)
@@ -26,6 +27,12 @@ description: "将完整 Desktop 安装包与更新清单发布到选定下载服
 ## 发布前提
 
 发布需要完整的 release 产物和操作者明确授权。生成安装包或下载 Actions 产物不会发布它。先阅读[发布版本规则](../packaging/README.zh.md#release-versions)并保留打包证据。机器 preset 用于打包，不支持 upload/COS 命令：取消设置 `DSH_PACKAGING_PRESET`，并提供既有目标 dotenv 上传配置。配置以及真实 COS/CDN 验收由发布操作者验证。
+
+<a id="github-prereleases"></a>
+
+## GitHub 预发布
+
+启用 Windows x64 打包工作流的 `publish_github_prerelease` 输入后，工作流可将未签名测试安装包发布为公开 GitHub 预发布。工作流必须从 `master` 运行并打包 `master`；它会创建 `desktop-unsigned-v<version>` 标签，并附上安装包和 SHA-256 校验文件。发布说明会标明测试 preset、未签名状态和占位测试地址。此 GitHub Release 不会发布到 COS，也不会提供 production 更新清单。不要将此安装包作为 production 版本分发。
 
 <a id="upload-updates"></a>
 

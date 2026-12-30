@@ -13,6 +13,7 @@ Publish completed Desktop installers and update feeds to the selected download s
 ## Table of Contents
 
 - [Publication prerequisites](#prerequisites)
+- [GitHub prereleases](#github-prereleases)
 - [Deployment and test release identity](#upload-updates)
 - [Publish installers and update feeds](#publish-feeds)
 - [Fixed installer downloads](#fixed-downloads)
@@ -26,6 +27,12 @@ For retained self-hosted builds, use the [CI publication workflow](ci/README.md)
 ## Publication prerequisites
 
 Publication requires completed release artifacts and explicit operator authorization. Building an installer or downloading an Actions artifact does not publish it. Read the [release version rules](../packaging/README.md#release-versions) and retain the packaging evidence. Machine presets are for packaging, not upload/COS commands: unset `DSH_PACKAGING_PRESET` and provide the existing target dotenv upload configuration. The configuration and actual COS/CDN acceptance must be verified by the release operator.
+
+<a id="github-prereleases"></a>
+
+## GitHub prereleases
+
+The Windows x64 packaging workflow can publish an unsigned test installer as a public GitHub prerelease when its `publish_github_prerelease` input is enabled. The workflow must run from `master` and package `master`; it creates a `desktop-unsigned-v<version>` tag and attaches the installer with a SHA-256 checksum. The release notes identify the test preset, unsigned status, and placeholder test origins. This GitHub Release does not publish to COS or provide a production update feed. Do not distribute this installer as a production release.
 
 <a id="upload-updates"></a>
 

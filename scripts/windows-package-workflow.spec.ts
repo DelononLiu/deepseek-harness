@@ -232,6 +232,40 @@ it.skipIf(process.platform !== 'win32')('stages helpers that remain usable when 
   }
 })
 
+it('Windows x64: publishes a public unsigned test prerelease only after explicit request', () => {
+  const workflow = yaml.load(readFileSync(resolve(root, '.github/workflows/windows-package.yml'), 'utf8')) as {
+    on: { workflow_dispatch: { inputs: Record<string, { type?: string; default?: boolean }> } }
+    permissions: Record<string, string>
+    jobs: Record<string, {
+      if?: string
+      needs?: string
+      outputs?: Record<string, string>
+      permissions?: Record<string, string>
+      steps?: Array<{ name?: string; run?: string; with?: Record<string, unknown> }>
+    }>
+  }
+  const publishInput = workflow.on.workflow_dispatch.inputs.publish_github_prerelease
+  const publishJob = workflow.jobs['publish-github-prerelease']!
+  const publishStep = publishJob.steps!.find(step => step.name === 'Publish the public GitHub prerelease')!
+
+  expect(publishInput).toMatchObject({ type: 'boolean', default: false })
+  expect(workflow.permissions).toEqual({ contents: 'read' })
+  expect(workflow.jobs.package!.outputs).toMatchObject({
+    source_commit: '${{ steps.checkout.outputs.commit }}',
+  })
+  expect(publishJob).toMatchObject({
+    if: 'inputs.publish_github_prerelease',
+    needs: 'package',
+    permissions: { contents: 'write' },
+  })
+  expect(publishJob.steps!.find(step => step.name === 'Download the unsigned Windows x64 installer')?.with?.name)
+    .toBe('windows-x64-unsigned-${{ needs.package.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}')
+  expect(publishStep.run).toContain('gh release create "$release_tag"')
+  expect(publishStep.run).toContain('--prerelease')
+  expect(publishStep.run).toContain('https://test.example.com')
+  expect(publishStep.run).toContain('https://login.example.com')
+})
+
 it.each(workflows)('Windows $arch: archives with native PowerShell and the persistent packaging store', ({ job, workflow }) => {
   const archival = workflow.jobs['upload-artifact']!
   expect(archival.defaults?.run.shell).toBe('pwsh')
