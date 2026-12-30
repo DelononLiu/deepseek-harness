@@ -284,9 +284,10 @@ jobs:
             exit 1
           fi
 
-          mapfile -d '' -t installers < <(find release -type f -iname '*.exe' -print0)
+          installer_name="deepseek-harness-$BUILD_VERSION-win-x64-unsigned.exe"
+          mapfile -d '' -t installers < <(find release -type f -name "$installer_name" -print0)
           if [[ ${#installers[@]} -ne 1 ]]; then
-            echo "Expected exactly one Windows installer, found ${#installers[@]}" >&2
+            echo "Expected exactly one Windows installer named $installer_name, found ${#installers[@]}" >&2
             exit 1
           fi
           installer="${installers[0]}"

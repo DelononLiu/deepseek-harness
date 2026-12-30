@@ -262,6 +262,7 @@ it('Windows x64: publishes a public unsigned test prerelease only after explicit
     .toBe('windows-x64-unsigned-${{ needs.package.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}')
   expect(publishStep.run).toContain('gh release create "$release_tag"')
   expect(publishStep.run).toContain('--prerelease')
+  expect(publishStep.run).toContain('installer_name="deepseek-harness-$BUILD_VERSION-win-x64-unsigned.exe"')
   expect(publishStep.run).toContain('https://test.example.com')
   expect(publishStep.run).toContain('https://login.example.com')
 })
